@@ -1,0 +1,17 @@
+{
+  "name": "MoneyTrack Meow",
+  "short_name": "MoneyTrack",
+  "description": "Pencatat keuangan tema kucing biru",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#e0f2fe",
+  "theme_color": "#0284c7",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
