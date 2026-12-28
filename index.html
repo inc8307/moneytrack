@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0284c7" />
+  <title>MoneyTrack Meow</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <style>
+    :root {
+      --bg-base: #e0f2fe;
+      --card: rgba(255, 255, 255, 0.88);
+      --input-bg: rgba(255, 255, 255, 0.94);
+      --text: #1e293b;
+      --muted: #475569;
+      --border: rgba(56, 189, 248, 0.35);
+      --primary: #0284c7;
+      --primary-grad: linear-gradient(135deg, #38bdf8, #2563eb);
+      --income: #059669;
+      --income-bg: #d1fae5;
+      --expense: #e11d48;
+      --expense-bg: #ffe4e6;
+    }
+
+    [data-theme="dark"] {
+      --bg-base: #0f172a;
+      --card: rgba(15, 23, 42, 0.86);
+      --input-bg: rgba(30, 41, 59, 0.92);
+      --text: #f0f9ff;
+      --muted: #cbd5e1;
+      --border: rgba(56, 189, 248, 0.25);
+      --primary: #38bdf8;
+      --primary-grad: linear-gradient(135deg, #0284c7, #6366f1);
+      --income: #34d399;
+      --income-bg: rgba(52, 211, 153, 0.18);
+      --expense: #fb7185;
+      --expense-bg: rgba(251, 113, 133, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-base);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%2338bdf8' fill-opacity='0.34'%3E%3Ccircle cx='28' cy='34' r='10'/%3E%3Ccircle cx='20' cy='21' r='4'/%3E%3Ccircle cx='28' cy='18' r='4'/%3E%3Ccircle cx='36' cy='21' r='4'/%3E%3Cpath d='M78 72c0-7 6-12 12-12s12 5 12 12c0 8-5 14-12 14s-12-6-12-14z'/%3E%3Cpath d='M78 66l-2-10 9 6zm24 0l2-10-9 6z'/%3E%3C/g%3E%3C/svg%3E");
+      background-attachment: fixed;
+      color: var(--text);
+      padding: 16px;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    .container { max-width: 680px; margin: auto; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid var(--border);
+      padding: 12px 16px;
+      border-radius: 20px;
+      box-shadow: 0 8px 22px rgba(2, 132, 199, 0.12);
+    }
+
+    header h1 {
+      font-size: 1.32rem;
+      background: var(--primary-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .btn-ghost {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 22px rgba(2, 132, 199, 0.08);
+    }
+
+    .summary .card { margin-bottom: 0; }
+    .summary .card.in { border-top: 4px solid #10b981; }
+    .summary .card.out { border-top: 4px solid #f43f5e; }
+    .summary .card.bal { border-top: 4px solid #0284c7; }
+
+    .label { font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-bottom: 4px; display: block; }
+    .val { font-size: 1.05rem; font-weight: 800; word-break: break-word; }
+    .income { color: var(--income); }
+    .expense { color: var(--expense); }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .full { grid-column: 1 / -1; }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    textarea { resize: vertical; min-height: 58px; }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary-grad);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      cursor: pointer;
+      margin-top: 12px;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .list { display: flex; flex-direction: column; gap: 10px; }
+
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 99px;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .badge.Pemasukan { background: var(--income-bg); color: var(--income); }
+    .badge.Pengeluaran { background: var(--expense-bg); color: var(--expense); }
+
+    .meta { font-size: 0.76rem; color: var(--muted); }
+    .note { font-size: 0.9rem; margin-top: 4px; word-break: break-word; }
+    .foto-link { font-size: 0.78rem; color: var(--primary); font-weight: 600; text-decoration: none; display: inline-block; margin-top: 5px; }
+    .right { text-align: right; flex-shrink: 0; }
+    .del-btn { background: none; border: 1px solid var(--border); color: var(--muted); font-size: 0.72rem; padding: 3px 8px; border-radius: 8px; cursor: pointer; margin-top: 6px; }
+    .empty { text-align: center; color: var(--muted); font-size: 0.88rem; padding: 18px 0; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 99px;
+      font-size: 0.84rem;
+      display: none;
+      z-index: 99;
+    }
+
+    @media (max-width: 520px) {
+      .summary, .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>🐱 MoneyTrack</h1>
+        <div class="meta">Catatan jajan &amp; tabungan biar makin gemoy 🐾</div>
+      </div>
+      <button class="btn-ghost" id="themeBtn" type="button">🌙 Dark</button>
+    </header>
+
+    <div class="summary">
+      <div class="card in">
+        <div class="label">🐟 Pemasukan</div>
+        <div class="val income" id="sumIn">Rp 0</div>
+      </div>
+      <div class="card out">
+        <div class="label">🧶 Pengeluaran</div>
+        <div class="val expense" id="sumOut">Rp 0</div>
+      </div>
+      <div class="card bal">
+        <div class="label">💰 Sisa Saldo</div>
+        <div class="val" id="sumBal">Rp 0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <form id="txForm">
+        <div class="grid">
+          <div>
+            <label class="label">Tanggal</label>
+            <input type="date" id="tanggal" required />
+          </div>
+          <div>
+            <label class="label">Jenis</label>
+            <select id="jenis" required>
+              <option value="Pengeluaran">Pengeluaran</option>
+              <option value="Pemasukan">Pemasukan</option>
+            </select>
+          </div>
+          <div>
+            <label class="label">Kategori</label>
+            <select id="kategori" required>
+              <option>Makan & Minum</option>
+              <option>Tagihan</option>
+              <option>Transport</option>
+              <option>Kuliah</option>
+              <option>Belanja</option>
+              <option>Jajan</option>
+              <option>Tugas Kuliah</option>
+              <option>Uang Saku</option>
+              <option>Gaji / Honor</option>
+              <option>Usaha / Jualan</option>
+              <option>Lainnya</option>
+            </select>
+          </div>
+          <div>
+            <label class="label">Metode Bayar</label>
+            <select id="metode" required>
+              <option>Tunai</option>
+              <option>QRIS</option>
+              <option>Transfer</option>
+              <option>E-Wallet</option>
+            </select>
+          </div>
+          <div class="full">
+            <label class="label">Nominal (Rp)</label>
+            <input type="number" id="nominal" min="1" placeholder="Contoh: 25000" required />
+          </div>
+          <div class="full">
+            <label class="label">Catatan</label>
+            <textarea id="catatan" placeholder="Beli apa nih hari ini? 🐾"></textarea>
+          </div>
+          <div class="full">
+            <label class="label">Foto Struk / Dokumentasi (opsional)</label>
+            <input type="file" id="foto" accept="image/*" />
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" id="saveBtn">🐾 Simpan Transaksi</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
+        <strong style="font-size:0.98rem;">Riwayat (<span id="count">0</span>)</strong>
+        <input type="month" id="filterMonth" style="width:auto; padding:6px 8px; font-size:0.82rem;" />
+      </div>
+      <div class="list" id="txList">
+        <div class="empty">Memuat data... 🐱</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxOGZcu-FYKZV3-bAph8fZrmn7aSNJhK8db_K4G3-RlgRdi_162SmYT_CYiOo7hK3Akog/exec';
+    let allData = [];
+    const el = (id) => document.getElementById(id);
+
+    function rp(n) {
+      return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+    }
+
+    function toast(msg) {
+      const t = el('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 2500);
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    }
+
+    el('tanggal').value = todayISO();
+    el('filterMonth').value = todayISO().slice(0, 7);
+
+    // Dark mode
+    const savedTheme = localStorage.getItem('mt_theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    el('themeBtn').textContent = savedTheme === 'dark' ? '☀️ Light' : '🌙 Dark';
+    el('themeBtn').onclick = () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('mt_theme', next);
+      el('themeBtn').textContent = next === 'dark' ? '☀️ Light' : '🌙 Dark';
+    };
+
+    function render() {
+      const m = el('filterMonth').value;
+      const list = allData.filter(d => !m || (d.tanggal && d.tanggal.startsWith(m)));
+      let inc = 0, exp = 0;
+      list.forEach(d => d.jenis === 'Pemasukan' ? inc += d.nominal : exp += d.nominal);
+
+      el('sumIn').textContent = rp(inc);
+      el('sumOut').textContent = rp(exp);
+      el('sumBal').textContent = rp(inc - exp);
+      el('sumBal').className = 'val ' + ((inc - exp) < 0 ? 'expense' : (inc - exp) > 0 ? 'income' : '');
+      el('count').textContent = list.length;
+
+      if (!list.length) {
+        el('txList').innerHTML = '<div class="empty">Belum ada transaksi di bulan ini. Meow~ 🐱</div>';
+        return;
+      }
+
+      el('txList').innerHTML = list.map(d => `
+        <div class="item">
+          <div>
+            <div>
+              <span class="badge ${d.jenis}">${d.kategori}</span>
+              <span class="meta">${d.tanggal} · ${d.metode}</span>
+            </div>
+            <div class="note">${d.catatan || '-'}</div>
+            ${d.foto ? `<a class="foto-link" href="${d.foto}" target="_blank">📎 Lihat Foto Struk</a>` : ''}
+          </div>
+          <div class="right">
+            <div class="val ${d.jenis === 'Pemasukan' ? 'income' : 'expense'}" style="font-size:0.95rem;">
+              ${d.jenis === 'Pemasukan' ? '+' : '-'} ${rp(d.nominal)}
+            </div>
+            <button class="del-btn" onclick="hapus('${d.id}')">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch(API_URL);
+        const json = await res.json();
+        allData = json.data || [];
+        render();
+      } catch (err) {
+        el('txList').innerHTML = '<div class="empty">Gagal memuat data. Cek koneksi atau akses Apps Script.</div>';
+      }
+    }
+
+    window.hapus = async function(id) {
+      if (!confirm('Hapus transaksi ini?')) return;
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'delete', id })
+        });
+        toast('Transaksi dihapus 🐾');
+        loadData();
+      } catch (err) {
+        toast('Gagal menghapus');
+      }
+    };
+
+    el('filterMonth').onchange = render;
+
+    el('txForm').onsubmit = function(e) {
+      e.preventDefault();
+      const btn = el('saveBtn');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan... 🐾';
+
+      const payload = {
+        action: 'add',
+        tanggal: el('tanggal').value,
+        jenis: el('jenis').value,
+        kategori: el('kategori').value,
+        nominal: el('nominal').value,
+        metode: el('metode').value,
+        catatan: el('catatan').value.trim(),
+        fotoBase64: '',
+        fotoName: ''
+      };
+
+      const send = async () => {
+        try {
+          const res = await fetch(API_URL, {
+            method: 'POST',
+            body: JSON.stringify(payload)
+          });
+          const json = await res.json();
+          if (json.ok) {
+            el('txForm').reset();
+            el('tanggal').value = todayISO();
+            toast('Tersimpan ke Google Sheets! 🐱');
+            loadData();
+          } else {
+            toast('Gagal: ' + (json.error || 'coba lagi'));
+          }
+        } catch (err) {
+          toast('Gagal menyimpan, cek koneksi');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '🐾 Simpan Transaksi';
+        }
+      };
+
+      const file = el('foto').files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          payload.fotoBase64 = ev.target.result;
+          payload.fotoName = `struk-${Date.now()}-${file.name}`;
+          send();
+        };
+        reader.readAsDataURL(file);
+      } else {
+        send();
+      }
+    };
+
+    // Daftarkan Service Worker biar tombol Instal muncul
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
