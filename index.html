@@ -364,11 +364,19 @@
       `).join('');
     }
 
+    function formatYMD(val) {
+      if (!val) return '';
+      if (/^\d{4}-\d{2}-\d{2}/.test(val)) return val.slice(0, 10);
+      const d = new Date(val);
+      if (isNaN(d)) return String(val);
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    }
+
     async function loadData() {
       try {
         const res = await fetch(API_URL);
         const json = await res.json();
-        allData = json.data || [];
+        allData = (json.data || []).map(d => ({ ...d, tanggal: formatYMD(d.tanggal) }));
         render();
       } catch (err) {
         el('txList').innerHTML = '<div class="empty">Gagal memuat data. Cek koneksi atau akses Apps Script.</div>';
